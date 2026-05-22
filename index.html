@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oracle Fusion PPM - Project Budget Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>🏢 Oracle Fusion Cloud PPM</h1>
+                <h2>Project Budget Snapshot Dashboard</h2>
+            </div>
+        </header>
+
+        <!-- Configuration Panel -->
+        <div class="config-panel">
+            <form id="budgetForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="baseUrl">Oracle Fusion Instance URL *</label>
+                        <input type="text" id="baseUrl" name="baseUrl" 
+                               placeholder="https://your-instance.oraclecloud.com" required>
+                        <small>Your Oracle Cloud instance base URL</small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username">Username *</label>
+                        <input type="text" id="username" name="username" 
+                               placeholder="your.username@company.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="searchType">Search By</label>
+                        <select id="searchType" name="searchType">
+                            <option value="projectName">Project Name</option>
+                            <option value="projectNumber">Project Number</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="searchValue">Search Value *</label>
+                        <input type="text" id="searchValue" name="searchValue" 
+                               placeholder="Enter project name or number" required>
+                        <small>Enter the project name or number to search</small>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-icon">🔍</span> Get Budget Snapshot
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                        <span class="btn-icon">🔄</span> Clear
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p id="loadingMessage">Fetching project budget data...</p>
+        </div>
+
+        <!-- Error Container -->
+        <div id="errorContainer" class="error-container" style="display: none;">
+            <div class="error-header">
+                <span class="error-icon">⚠️</span>
+                <h3>Error</h3>
+            </div>
+            <div class="error-content">
+                <p id="errorMessage"></p>
+            </div>
+            <button class="btn btn-secondary" onclick="clearError()">Dismiss</button>
+        </div>
+
+        <!-- Dashboard Results -->
+        <div id="dashboardContainer" class="dashboard-container" style="display: none;">
+            
+            <!-- Project Details Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>📋 Project Details</h3>
+                </div>
+                <div class="card-body">
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Project Name:</span>
+                            <span class="detail-value" id="projectName">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Project Number:</span>
+                            <span class="detail-value" id="projectNumber">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Business Unit:</span>
+                            <span class="detail-value" id="businessUnit">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Project ID:</span>
+                            <span class="detail-value" id="projectId">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Versions Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>💰 Budget Versions</h3>
+                    <span class="badge badge-info" id="versionCount">0 versions</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-wrapper">
+                        <table id="budgetVersionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Version Name</th>
+                                    <th>Version Number</th>
+                                    <th>Status</th>
+                                    <th>Financial Plan Type</th>
+                                    <th>Locked</th>
+                                    <th>Locked By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="budgetVersionsBody">
+                                <tr>
+                                    <td colspan="6" class="no-data">No budget versions found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Members Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>👥 Team Members</h3>
+                    <span class="badge badge-info" id="teamCount">0 members</span>
+                </div>
+                <div class="card-body">
+                    <div id="teamMembersList" class="team-list">
+                        <p class="no-data">No team members found</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Summary Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>💵 Cost Summary</h3>
+                </div>
+                <div class="card-body">
+                    <div class="cost-summary">
+                        <div class="cost-item">
+                            <span class="cost-label">Total Cost:</span>
+                            <span class="cost-value" id="totalCost">$0.00</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Currency:</span>
+                            <span class="cost-value" id="currency">USD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Actions -->
+            <div class="export-actions">
+                <button class="btn btn-secondary" onclick="downloadJSON()">
+                    <span class="btn-icon">📥</span> Download JSON
+                </button>
+                <button class="btn btn-secondary" onclick="printDashboard()">
+                    <span class="btn-icon">🖨️</span> Print Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Oracle Fusion Cloud PPM Integration | Built for IBM BOB</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
